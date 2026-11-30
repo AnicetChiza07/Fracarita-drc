@@ -5,6 +5,7 @@ import AboutTimeline from '@/components/sections/AboutTimeline';
 import AboutMvv from '@/components/sections/AboutMvv';
 import AboutRegions from '@/components/sections/AboutRegions';
 import AboutVolunteer from '@/components/sections/AboutVolunteer';
+import Faq from '@/components/sections/Faq';
 import Partners from '@/components/sections/Partners';
 
 // ✅ Rendu dynamique pour que les partenaires se mettent à jour
@@ -36,6 +37,7 @@ export default async function AboutPage() {
             <AboutMvv />
             <AboutRegions />
             <AboutVolunteer />
+            <Faq />
 
             {/* 3. Partenaires */}
             <Partners initialPartners={partnersData || []} />
