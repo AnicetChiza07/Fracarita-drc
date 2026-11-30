@@ -39,7 +39,7 @@ export default function Partners({ initialPartners = [] }: PartnersProps) {
         id: p.id,
         name: 'Partenaire',
         logo: p.logoUrl || '/logos/placeholder.png',
-        width: p.width || 160, 
+        width: p.width || 148, 
         height: p.height || 58,  
     }));
 
