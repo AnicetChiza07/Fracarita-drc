@@ -7,33 +7,33 @@ import Image from 'next/image';
 
 const slides = [
     {
-        badge: 'Depuis 1807',
-        title: 'Une présence qui traverse les',
-        highlight: 'siècles',
-        titleEnd: 'pour transformer des vies.',
-        description: "Les Frères de la Charité s'engagent aux côtés des plus vulnérables en RDC, offrant éducation, soins et espoir là où le besoin est le plus grand.",
-        buttonText: 'Qui sommes-nous ?',
+        badge: 'ONG de droit congolais',
+        title: 'Au service de la',
+        highlight: 'dignité humaine',
+        titleEnd: 'en RDC.',
+        description: "Depuis 2015, FRACARITA RDC accompagne les personnes les plus vulnérables vers une vie plus digne, à travers des soins, une protection et une réinsertion durables.",
+        buttonText: 'Notre mission',
         link: '/a-propos',
         image: '/images/humanitaire.jpg',
     },
     {
-        badge: 'Nos Actions',
-        title: 'Agir concrètement dans nos',
-        highlight: 'domaines',
-        titleEnd: "d'intervention.",
-        description: "De l'éducation de qualité aux soins de santé communautaire, nous déployons des programmes durables pour autonomiser les familles congolaises.",
-        buttonText: 'Nos Domaines',
+        badge: '4 domaines d\'expertise',
+        title: 'Santé, protection, relèvement et',
+        highlight: 'sécurité alimentaire',
+        titleEnd: '.',
+        description: "Des interventions multisectorielles pour répondre aux besoins urgents des communautés affectées par les crises humanitaires.",
+        buttonText: 'Nos domaines',
         link: '/#domaines',
         image: '/images/education.jpg',
     },
     {
-        badge: 'Impact Réel',
-        title: 'Des résultats qui parlent',
-        highlight: "d'eux-mêmes",
-        titleEnd: 'sur le terrain.',
-        description: "Découvrez nos projets achevés et en cours : écoles construites, centres de santé équipés et communautés transformées à travers la RDC.",
-        buttonText: 'Nos Réalisations',
-        link: '/#realisations',
+        badge: '8 provinces, 1 mission',
+        title: 'Présents là où la',
+        highlight: 'solidarité',
+        titleEnd: 'est nécessaire.',
+        description: "De Kinshasa à Goma, de Bukavu à Kisangani, nous intervenons au cœur des provinces les plus touchées par les crises.",
+        buttonText: 'Notre présence',
+        link: '/#presence',
         image: '/images/sante.jpg',
     },
 ];
@@ -42,7 +42,6 @@ export default function Hero() {
     const [currentSlide, setCurrentSlide] = useState(0);
     const [animationKey, setAnimationKey] = useState(0);
 
-    // Auto-play toutes les 6 secondes (6000ms est idéal pour la lecture)
     useEffect(() => {
         const timer = setInterval(() => {
             setCurrentSlide((prev) => (prev + 1) % slides.length);
@@ -68,7 +67,6 @@ export default function Hero() {
 
     return (
         <section className="relative h-screen min-h-[700px] overflow-hidden bg-darker">
-            {/* Carousel */}
             <div className="relative w-full h-full">
                 {slides.map((slide, index) => (
                     <div
@@ -77,7 +75,6 @@ export default function Hero() {
                             index === currentSlide ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
                         }`}
                     >
-                        {/* Background Image avec Next.js Image pour l'optimisation */}
                         <div className="absolute inset-0 z-[1]">
                             <Image
                                 src={slide.image}
@@ -86,16 +83,13 @@ export default function Hero() {
                                 className="object-cover"
                                 priority={index === 0}
                             />
-                            {/* Overlays pour la lisibilité */}
                             <div className="absolute inset-0 bg-gradient-to-br from-black/70 via-black/40 to-black/60" />
                             <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/70" />
                         </div>
 
-                        {/* Contenu centré */}
                         <div className="container relative z-[2] text-center px-4">
                             <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8">
                             
-                                {/* Badge */}
                                 <div
                                     key={`badge-${animationKey}`}
                                     className="inline-flex items-center gap-2.5 bg-white/15 backdrop-blur-xl border border-white/25 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-white fade-in-up"
@@ -105,7 +99,6 @@ export default function Hero() {
                                     {slide.badge}
                                 </div>
 
-                                {/* Titre avec le mot clé en italique et lime */}
                                 <h1
                                     key={`title-${animationKey}`}
                                     className="text-4xl sm:text-5xl lg:text-6xl font-serif font-semibold leading-[1.1] tracking-tight text-white fade-in-up delay-1"
@@ -115,7 +108,6 @@ export default function Hero() {
                                     {slide.titleEnd}
                                 </h1>
 
-                                {/* Description */}
                                 <p
                                     key={`desc-${animationKey}`}
                                     className="text-base sm:text-lg leading-relaxed text-white/85 max-w-2xl mx-auto font-sans fade-in-up delay-2"
@@ -123,7 +115,6 @@ export default function Hero() {
                                     {slide.description}
                                 </p>
 
-                                {/* Bouton d'action avec lien dynamique */}
                                 <div
                                     key={`btn-${animationKey}`}
                                     className="fade-in-up delay-3"
@@ -143,9 +134,7 @@ export default function Hero() {
                     </div>
                 ))}
 
-                {/* Contrôleur de carousel (Prev + Dots + Next) centré en bas */}
                 <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-[30] flex items-center gap-4">
-                    {/* Bouton Précédent */}
                     <button
                         onClick={prevSlide}
                         className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white flex items-center justify-center hover:bg-lime hover:text-dark hover:border-lime transition-all duration-300 group"
@@ -154,7 +143,6 @@ export default function Hero() {
                         <ChevronLeft size={20} />
                     </button>
 
-                    {/* Indicateurs (Dots) */}
                     <div className="flex items-center gap-3">
                         {slides.map((_, index) => (
                         <button
@@ -168,7 +156,6 @@ export default function Hero() {
                         ))}
                     </div>
 
-                    {/* Bouton Suivant */}
                     <button
                         onClick={nextSlide}
                         className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white flex items-center justify-center hover:bg-lime hover:text-dark hover:border-lime transition-all duration-300 group"
