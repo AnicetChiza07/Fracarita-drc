@@ -54,9 +54,9 @@ export default function About() {
                                         <HeartHandshake size={16} />
                                     </div>
                                     <div className="font-serif text-sm font-semibold text-dark leading-tight group-hover:text-dark transition-all">
-                                        Impact réel
+                                        8 provinces
                                         <span className="block font-sans text-xs text-text-light font-normal mt-0.5 group-hover:text-dark/70 transition-all">
-                                            Sur le terrain
+                                            À travers la RDC
                                         </span>
                                     </div>
                                 </div>
@@ -74,59 +74,65 @@ export default function About() {
 
                         <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-semibold text-dark leading-tight mb-6">
                             <span className="text-lime-dark relative inline-block">
-                                Fraternité
+                                Dignité
                                 <span className="absolute bottom-1 left-0 w-full h-2 bg-lime/30 -z-10 rounded-sm" />
                             </span>{' '}
-                            au service des communautés.
+                            humaine et inclusion sociale.
                         </h2>
 
                         <p className="text-base sm:text-lg text-text-light leading-relaxed mb-8 max-w-lg">
-                            {`FRACARITA RDC accompagne les familles vulnérables de la RDC vers un avenir plus digne. À travers l'éducation, la santé et l'autonomisation, nous bâtissons une société plus juste.`}
+                            {`ONG de droit congolais créée en 2015, FRACARITA RDC accompagne les personnes les plus vulnérables — troubles mentaux, handicap, VBG, déplacés — à travers 4 domaines d'expertise : santé, protection, relèvement et sécurité alimentaire.`}
                         </p>
 
-                        {/* Grille des fonctionnalités */}
+                        {/* ✅ Grille 2x2 avec disposition horizontale (Icône à gauche, Texte à droite) */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-8">
+                            
+                            {/* Mission */}
                             <div className="flex items-start gap-3 p-3.5 bg-cream rounded-xl transition-all duration-300 hover:bg-white hover:-translate-y-0.5">
-                                <div className="w-7 h-7 bg-lime rounded-lg flex items-center justify-center text-dark flex-shrink-0">
+                                <div className="w-8 h-8 bg-lime rounded-full flex items-center justify-center text-dark flex-shrink-0">
                                     <Target size={14} />
                                 </div>
                                 <div>
                                     <h4 className="font-serif text-sm font-semibold text-dark mb-0.5">Notre Mission</h4>
                                     <p className="text-xs text-text-light leading-tight">
-                                        {`Accompagner vers l'autonomie`}
+                                        {`Accompagner, protéger et autonomiser`}
                                     </p>
                                 </div>
                             </div>
                             
+                            {/* Vision */}
                             <div className="flex items-start gap-3 p-3.5 bg-cream rounded-xl transition-all duration-300 hover:bg-white hover:-translate-y-0.5">
-                                <div className="w-7 h-7 bg-lime rounded-lg flex items-center justify-center text-dark flex-shrink-0">
+                                <div className="w-8 h-8 bg-lime rounded-full flex items-center justify-center text-dark flex-shrink-0">
                                     <Eye size={14} />
                                 </div>
                                 <div>
                                     <h4 className="font-serif text-sm font-semibold text-dark mb-0.5">Notre Vision</h4>
-                                    <p className="text-xs text-text-light leading-tight">Une RDC prospère et solidaire</p>
+                                    <p className="text-xs text-text-light leading-tight">Une société inclusive et équitable</p>
                                 </div>
                             </div>
 
+                            {/* Valeurs */}
                             <div className="flex items-start gap-3 p-3.5 bg-cream rounded-xl transition-all duration-300 hover:bg-white hover:-translate-y-0.5">
-                                <div className="w-7 h-7 bg-lime rounded-lg flex items-center justify-center text-dark flex-shrink-0">
+                                <div className="w-8 h-8 bg-lime rounded-full flex items-center justify-center text-dark flex-shrink-0">
                                     <Heart size={14} />
                                 </div>
                                 <div>
                                     <h4 className="font-serif text-sm font-semibold text-dark mb-0.5">Nos Valeurs</h4>
-                                    <p className="text-xs text-text-light leading-tight">Charité, transparence, impact</p>
+                                    <p className="text-xs text-text-light leading-tight">Humanité, neutralité, impartialité</p>
                                 </div>
                             </div>
 
+                            {/* Équipe */}
                             <div className="flex items-start gap-3 p-3.5 bg-cream rounded-xl transition-all duration-300 hover:bg-white hover:-translate-y-0.5">
-                                <div className="w-7 h-7 bg-lime rounded-lg flex items-center justify-center text-dark flex-shrink-0">
+                                <div className="w-8 h-8 bg-lime rounded-full flex items-center justify-center text-dark flex-shrink-0">
                                     <Users size={14} />
                                 </div>
                                 <div>
                                     <h4 className="font-serif text-sm font-semibold text-dark mb-0.5">Notre Équipe</h4>
-                                    <p className="text-xs text-text-light leading-tight">200+ bénévoles engagés</p>
+                                    <p className="text-xs text-text-light leading-tight">62 experts sur le terrain</p>
                                 </div>
                             </div>
+
                         </div>
 
                         {/* Bouton d'action */}
