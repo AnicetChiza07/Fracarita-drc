@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { ArrowLeft, ArrowRight, Star, MessageSquareQuote } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Star, MessageSquareQuote, MapPin } from 'lucide-react';
 
 type DbTestimonial = {
     id: string;
@@ -18,7 +18,6 @@ interface TestimonialsProps {
 }
 
 export default function Testimonials({ initialTestimonials }: TestimonialsProps) {
-    // ✅ 1. HOOKS EN PREMIER : Toujours au niveau supérieur, avant tout return
     const scrollContainerRef = useRef<HTMLDivElement>(null);
     const [canScrollLeft, setCanScrollLeft] = useState(false);
     const [canScrollRight, setCanScrollRight] = useState(true);
@@ -46,7 +45,7 @@ export default function Testimonials({ initialTestimonials }: TestimonialsProps)
         }
     };
 
-    // Auto-défilement
+    // ✅ Auto-défilement : 8 secondes au lieu de 5 (plus confortable pour lire)
     useEffect(() => {
         const timer = setInterval(() => {
             if (scrollContainerRef.current && canScrollRight) {
@@ -56,19 +55,17 @@ export default function Testimonials({ initialTestimonials }: TestimonialsProps)
                 scrollContainerRef.current.scrollTo({ left: 0, behavior: 'smooth' });
                 setTimeout(checkScroll, 500);
             }
-        }, 5000);
+        }, 15000);
 
         return () => clearInterval(timer);
     }, [canScrollRight]);
 
-    // Vérification initiale et resize
     useEffect(() => {
         checkScroll();
         window.addEventListener('resize', checkScroll);
         return () => window.removeEventListener('resize', checkScroll);
     }, []);
 
-    // ✅ 2. RETURN CONDITIONNEL : Maintenant qu'il est APRÈS les hooks, c'est 100% valide
     if (initialTestimonials.length === 0) {
         return (
             <section className="py-20 lg:py-32 bg-cream relative overflow-hidden">
@@ -87,7 +84,6 @@ export default function Testimonials({ initialTestimonials }: TestimonialsProps)
         );
     }
 
-    // ✅ 3. MAPPING DES DONNÉES + GÉNÉRATION DYNAMIQUE DES INITIALES
     const testimonials = initialTestimonials.map((t) => {
         const author = t.authorName || t.name || 'Anonyme';
         const initials = author
@@ -107,15 +103,12 @@ export default function Testimonials({ initialTestimonials }: TestimonialsProps)
         };
     });
 
-    // ✅ 4. RENDU PRINCIPAL
     return (
         <section className="py-20 lg:py-32 bg-cream relative overflow-hidden">
-            {/* Glows décoratifs subtils */}
             <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-lime/10 rounded-full blur-[120px] pointer-events-none" />
             <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-lime/10 rounded-full blur-[120px] pointer-events-none" />
 
             <div className="container relative z-10">
-                {/* Header centré */}
                 <div className="text-center max-w-3xl mx-auto mb-16">
                     <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white border border-lime/30 text-text text-sm font-medium mb-6">
                         <div className="w-1.5 h-1.5 bg-lime rounded-full animate-pulse"></div>
@@ -129,9 +122,7 @@ export default function Testimonials({ initialTestimonials }: TestimonialsProps)
                     </h2>
                 </div>
 
-                {/* Layout : Titre à gauche + Cartes à droite */}
                 <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-12 lg:gap-16 items-start">
-                    {/* Colonne gauche : Titre + Flèches */}
                     <div className="lg:sticky lg:top-32">
                         <div className="mb-8">
                             <div className="text-7xl lg:text-8xl font-serif font-bold text-lime/40 leading-none mb-4">
@@ -148,7 +139,6 @@ export default function Testimonials({ initialTestimonials }: TestimonialsProps)
                             </p>
                         </div>
 
-                        {/* Flèches de navigation */}
                         <div className="flex items-center gap-3">
                             <button
                                 onClick={() => scroll('left')}
@@ -169,7 +159,6 @@ export default function Testimonials({ initialTestimonials }: TestimonialsProps)
                         </div>
                     </div>
 
-                    {/* Colonne droite : Carrousel de cartes */}
                     <div
                         ref={scrollContainerRef}
                         onScroll={checkScroll}
@@ -191,22 +180,29 @@ export default function Testimonials({ initialTestimonials }: TestimonialsProps)
                                     {`"${testimonial.quote}"`}
                                 </p>
 
-                                <div className="flex items-center gap-3 pt-6 border-t border-gray-200">
+                                {/* ✅ Séparation améliorée : rôle et lieu sur deux lignes distinctes */}
+                                <div className="flex items-center gap-4 pt-6 border-t border-gray-200">
                                     <div className="w-12 h-12 rounded-full bg-lime flex items-center justify-center flex-shrink-0">
                                         <span className="text-sm font-bold text-dark">
                                             {testimonial.initials}
                                         </span>
                                     </div>
-                                    <div>
+                                    <div className="flex flex-col gap-1.5">
                                         <div className="font-sans text-base font-semibold text-dark">
                                             {testimonial.author}
                                         </div>
-                                        <div className="font-sans text-sm text-text-light mt-0.5">
-                                            {testimonial.role} • {testimonial.location}
+                                        {/* ✅ Rôle affiché en badge discret */}
+                                        <div className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-cream text-xs font-medium text-text-light w-fit">
+                                            {testimonial.role}
+                                        </div>
+                                        {/* ✅ Location séparée avec icône */}
+                                        <div className="flex items-center gap-1.5 text-xs text-text-light">
+                                            <MapPin size={11} className="text-lime-dark" />
+                                            {testimonial.location}
                                         </div>
                                     </div>
                                 </div>
-            </div>
+                            </div>
                         ))}
                     </div>
                 </div>
