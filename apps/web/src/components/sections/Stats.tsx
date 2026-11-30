@@ -1,14 +1,38 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { FolderHeart, MapPin, HandHeart, School, ArrowRight } from 'lucide-react';
+import { Calendar, MapPin, Users, Target, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
 const statsData = [
-    { icon: FolderHeart, value: 50, suffix: '+', label: 'Projets réalisés' },
-    { icon: MapPin, value: 8, suffix: '', label: 'Provinces couvertes' },
-    { icon: HandHeart, value: 200, suffix: '+', label: 'Bénévoles actifs' },
-    { icon: School, value: 2500, suffix: '+', label: 'Élèves scolarisés' },
+    { 
+        icon: Calendar, 
+        value: 10, 
+        suffix: '+', 
+        label: "Années d'expérience",
+        description: "Au service des plus vulnérables"
+    },
+    { 
+        icon: MapPin, 
+        value: 8, 
+        suffix: '', 
+        label: 'Bureaux en RDC',
+        description: 'De Kinshasa à Goma'
+    },
+    { 
+        icon: Target, 
+        value: 4, 
+        suffix: '', 
+        label: 'Domaines d\'expertise',
+        description: 'Santé, protection, relèvement, sécurité alimentaire'
+    },
+    { 
+        icon: Users, 
+        value: 62, 
+        suffix: '', 
+        label: 'Experts sur le terrain',
+        description: 'Salariés et bénévoles engagés'
+    },
 ];
 
 export default function Stats() {
@@ -97,16 +121,20 @@ export default function Stats() {
                                     className={`bg-white p-6 lg:p-8 rounded-2xl border border-black/5 transition-all duration-500 hover:-translate-y-1 hover:bg-gradient-to-br hover:from-white hover:to-lime/5 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
                                     style={{ transitionDelay: `${index * 100}ms` }}
                                 >
+                                    {/* ✅ Chiffre à gauche, Icône à droite */}
                                     <div className="flex items-center justify-between mb-5">
-                                        <div className="w-10 h-10 rounded-full bg-lime/15 text-lime-dark flex items-center justify-center transition-all duration-300">
-                                            <Icon size={20} />
+                                        <div className="font-sans text-3xl lg:text-4xl font-bold text-dark tracking-tight">
+                                            {counts[index].toLocaleString('fr-FR')}
+                                            {stat.suffix && <span className="text-xl text-lime-dark">{stat.suffix}</span>}
+                                        </div>
+                                        <div className="w-12 h-12 rounded-full bg-lime/15 text-lime-dark flex items-center justify-center flex-shrink-0">
+                                            <Icon size={22} />
                                         </div>
                                     </div>
-                                    <div className="font-serif text-3xl lg:text-4xl font-bold text-dark tracking-tight mb-2">
-                                        {counts[index].toLocaleString('fr-FR')}
-                                        {stat.suffix && <span className="text-xl text-lime-dark">{stat.suffix}</span>}
-                                    </div>
-                                    <div className="font-sans text-sm text-text-light font-medium">{stat.label}</div>
+                                    
+                                    {/* ✅ Label + Description en bas */}
+                                    <div className="font-sans text-sm font-semibold text-dark mb-1.5">{stat.label}</div>
+                                    <div className="font-sans text-xs text-text-light leading-relaxed">{stat.description}</div>
                                 </div>
                             );
                         })}
