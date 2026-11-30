@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Mail, Search, Eye, Trash2, Check, X, Loader2, ExternalLink } from 'lucide-react';
+import { createPortal } from 'react-dom'; // ✅ Import pour téléporter la modal dans le body
+import { Mail, Search, Eye, Trash2, Check, X, Loader2, ExternalLink, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
 
 type Message = {
@@ -22,6 +23,7 @@ export default function MessagesManager({ initialMessages }: MessagesManagerProp
     const [messages, setMessages] = useState<Message[]>(initialMessages);
     const [searchQuery, setSearchQuery] = useState('');
     const [viewingMessage, setViewingMessage] = useState<Message | null>(null);
+    const [deletingId, setDeletingId] = useState<string | null>(null); // ✅ ID du message à supprimer
     const [isDeleting, setIsDeleting] = useState(false);
 
     const filteredMessages = messages.filter(
@@ -47,21 +49,35 @@ export default function MessagesManager({ initialMessages }: MessagesManagerProp
         }
     };
 
-    const deleteMessage = async (id: string) => {
-        if (!confirm('Êtes-vous sûr de vouloir supprimer ce message ?')) return;
+    // ✅ Nouvelle fonction qui ouvre la modal de confirmation au lieu de confirm()
+    const requestDelete = (id: string) => {
+        setDeletingId(id);
+    };
+
+    const confirmDelete = async () => {
+        if (!deletingId) return;
         setIsDeleting(true);
         try {
-            const response = await fetch(`/api/messages/${id}`, { method: 'DELETE' });
+            const response = await fetch(`/api/messages/${deletingId}`, { method: 'DELETE' });
             if (response.ok) {
-                setMessages(messages.filter((m) => m.id !== id));
+                setMessages(messages.filter((m) => m.id !== deletingId));
                 toast.success('Message supprimé');
-                setViewingMessage(null);
+                if (viewingMessage?.id === deletingId) {
+                    setViewingMessage(null);
+                }
+            } else {
+                toast.error('Erreur lors de la suppression');
             }
         } catch (error) {
             toast.error('Erreur lors de la suppression');
         } finally {
             setIsDeleting(false);
+            setDeletingId(null);
         }
+    };
+
+    const cancelDelete = () => {
+        setDeletingId(null);
     };
 
     const formatDate = (date: Date) => {
@@ -140,7 +156,7 @@ export default function MessagesManager({ initialMessages }: MessagesManagerProp
                                                 <button onClick={() => setViewingMessage(msg)} className="p-2 text-text-light hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Voir le message">
                                                     <Eye size={16} />
                                                 </button>
-                                                <button onClick={() => deleteMessage(msg.id)} className="p-2 text-text-light hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Supprimer">
+                                                <button onClick={() => requestDelete(msg.id)} className="p-2 text-text-light hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Supprimer">
                                                     <Trash2 size={16} />
                                                 </button>
                                             </div>
@@ -153,55 +169,102 @@ export default function MessagesManager({ initialMessages }: MessagesManagerProp
                 )}
             </div>
 
-            {/* MODAL : Voir le message */}
-            {viewingMessage && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-                    <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
-                        <div className="flex items-center justify-between p-6 border-b border-gray-200 sticky top-0 bg-white z-10">
-                            <h2 className="text-lg font-bold text-dark">Message de {viewingMessage.name}</h2>
-                            <button onClick={() => setViewingMessage(null)} className="p-2 hover:bg-cream rounded-lg">
-                                <X size={20} />
-                            </button>
-                        </div>
-                        <div className="p-6 space-y-4">
-                            <div className="grid grid-cols-2 gap-4 text-sm">
-                                <div>
-                                    <p className="text-xs text-text-light uppercase font-semibold mb-1">Email</p>
-                                    <p className="text-dark font-medium">{viewingMessage.email}</p>
+            {/* ✅ MODAL DE VISUALISATION : téléportée dans le body via createPortal */}
+            {viewingMessage &&
+                createPortal(
+                    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+                        <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
+                            <div className="flex items-center justify-between p-6 border-b border-gray-200 sticky top-0 bg-white z-10">
+                                <h2 className="text-lg font-bold text-dark">Message de {viewingMessage.name}</h2>
+                                <button onClick={() => setViewingMessage(null)} className="p-2 hover:bg-cream rounded-lg">
+                                    <X size={20} />
+                                </button>
+                            </div>
+                            <div className="p-6 space-y-4">
+                                <div className="grid grid-cols-2 gap-4 text-sm">
+                                    <div>
+                                        <p className="text-xs text-text-light uppercase font-semibold mb-1">Email</p>
+                                        <p className="text-dark font-medium">{viewingMessage.email}</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs text-text-light uppercase font-semibold mb-1">Date</p>
+                                        <p className="text-dark font-medium">{formatDate(viewingMessage.createdAt)}</p>
+                                    </div>
                                 </div>
                                 <div>
-                                    <p className="text-xs text-text-light uppercase font-semibold mb-1">Date</p>
-                                    <p className="text-dark font-medium">{formatDate(viewingMessage.createdAt)}</p>
+                                    <p className="text-xs text-text-light uppercase font-semibold mb-1">Sujet</p>
+                                    <p className="text-dark font-medium text-lg">{viewingMessage.subject}</p>
+                                </div>
+                                <div className="bg-cream/50 p-4 rounded-xl border border-gray-200">
+                                    <p className="text-sm text-dark whitespace-pre-wrap leading-relaxed">{viewingMessage.content}</p>
                                 </div>
                             </div>
-                            <div>
-                                <p className="text-xs text-text-light uppercase font-semibold mb-1">Sujet</p>
-                                <p className="text-dark font-medium text-lg">{viewingMessage.subject}</p>
-                            </div>
-                            <div className="bg-cream/50 p-4 rounded-xl border border-gray-200">
-                                <p className="text-sm text-dark whitespace-pre-wrap leading-relaxed">{viewingMessage.content}</p>
+                            <div className="flex gap-3 p-6 border-t border-gray-200 bg-gray-50 rounded-b-2xl">
+                                <a
+                                    href={`mailto:${viewingMessage.email}?subject=Re: ${encodeURIComponent(viewingMessage.subject)}`}
+                                    className="flex-1 flex items-center justify-center gap-2 py-3 bg-blue-600 text-white rounded-xl font-semibold text-sm hover:bg-blue-700 transition-colors"
+                                >
+                                    <ExternalLink size={16} />
+                                    Répondre par email
+                                </a>
+                                <button
+                                    onClick={() => {
+                                        setViewingMessage(null);
+                                        requestDelete(viewingMessage.id);
+                                    }}
+                                    disabled={isDeleting}
+                                    className="flex items-center justify-center gap-2 px-6 py-3 bg-red-100 text-red-700 rounded-xl font-semibold text-sm hover:bg-red-200 transition-colors disabled:opacity-50"
+                                >
+                                    {isDeleting && <Loader2 size={16} className="animate-spin" />}
+                                    Supprimer
+                                </button>
                             </div>
                         </div>
-                        <div className="flex gap-3 p-6 border-t border-gray-200 bg-gray-50 rounded-b-2xl">
-                            <a
-                                href={`mailto:${viewingMessage.email}?subject=Re: ${encodeURIComponent(viewingMessage.subject)}`}
-                                className="flex-1 flex items-center justify-center gap-2 py-3 bg-blue-600 text-white rounded-xl font-semibold text-sm hover:bg-blue-700 transition-colors"
-                            >
-                                <ExternalLink size={16} />
-                                Répondre par email
-                            </a>
-                            <button
-                                onClick={() => deleteMessage(viewingMessage.id)}
-                                disabled={isDeleting}
-                                className="flex items-center justify-center gap-2 px-6 py-3 bg-red-100 text-red-700 rounded-xl font-semibold text-sm hover:bg-red-200 transition-colors disabled:opacity-50"
-                            >
-                                {isDeleting && <Loader2 size={16} className="animate-spin" />}
-                                Supprimer
-                            </button>
+                    </div>,
+                    document.body // ✅ La modal est rendue directement dans le body
+                )
+            }
+
+            {/* ✅ MODALE DE CONFIRMATION DE SUPPRESSION : téléportée dans le body */}
+            {deletingId &&
+                createPortal(
+                    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+                        <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl">
+                            <div className="p-6">
+                                <div className="flex items-start gap-4">
+                                    <div className="flex-shrink-0 w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+                                        <AlertTriangle size={24} className="text-red-600" />
+                                    </div>
+                                    <div className="flex-1">
+                                        <h3 className="text-lg font-bold text-dark mb-2">Confirmer la suppression</h3>
+                                        <p className="text-sm text-text-light leading-relaxed">
+                                            Êtes-vous sûr de vouloir supprimer ce message ? Cette action est irréversible.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="flex gap-3 p-6 border-t border-gray-200 bg-gray-50 rounded-b-2xl">
+                                <button
+                                    onClick={cancelDelete}
+                                    disabled={isDeleting}
+                                    className="flex-1 py-3 bg-white border border-gray-200 text-dark rounded-xl font-semibold text-sm hover:bg-cream transition-colors disabled:opacity-50"
+                                >
+                                    Annuler
+                                </button>
+                                <button
+                                    onClick={confirmDelete}
+                                    disabled={isDeleting}
+                                    className="flex-1 flex items-center justify-center gap-2 py-3 bg-red-600 text-white rounded-xl font-semibold text-sm hover:bg-red-700 transition-colors disabled:opacity-50"
+                                >
+                                    {isDeleting && <Loader2 size={16} className="animate-spin" />}
+                                    Supprimer
+                                </button>
+                            </div>
                         </div>
-                    </div>
-                </div>
-            )}
+                    </div>,
+                    document.body // ✅ La modal est rendue directement dans le body
+                )
+            }
         </div>
     );
 }
