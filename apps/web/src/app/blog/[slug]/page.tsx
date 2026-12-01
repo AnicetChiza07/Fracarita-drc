@@ -35,16 +35,19 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         include: { category: true, author: true },
     }).catch(() => []);
 
+    // ✅ DEBUG : Vérifie le contenu dans la console du serveur
+    console.log('Article content type:', typeof article.content);
+    console.log('Article content value:', article.content);
+
     const mappedArticle = {
         id: article.id,
         slug: article.slug,
         category: article.category?.name || 'Actualité',
         date: formatDate(article.publishedAt),
-        // ✅ On met une valeur par défaut car le champ n'existe pas dans Prisma
         readTime: '5 min de lecture', 
         title: article.title,
-        // ✅ On passe le JSON Tiptap tel quel au composant client
-        content: article.content, 
+        // ✅ Conversion explicite en string JSON pour éviter les problèmes de sérialisation
+        content: article.content ? JSON.stringify(article.content) : null,
         coverImage: article.coverImage,
         authorName: article.author?.name || 'Équipe Fracarita',
         authorRole: 'Direction',

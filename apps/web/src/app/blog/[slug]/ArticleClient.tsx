@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { Calendar, Clock, ChevronRight, ArrowRight, FileText } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-// ✅ Imports Tiptap pour le rendu en lecture seule
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 
@@ -22,7 +21,7 @@ type ArticleData = {
     date: string;
     readTime: string;
     title: string;
-    content: unknown; 
+    content: string | null; // ✅ Maintenant c'est une string JSON ou null
     coverImage: string | null;
     authorName: string;
     authorRole: string;
@@ -49,15 +48,40 @@ interface ArticleClientProps {
 export default function ArticleClient({ article, relatedArticles }: ArticleClientProps) {
     const [scrollProgress, setScrollProgress] = useState(0);
 
-        // ✅ Configuration de l'éditeur Tiptap en mode lecture seule
+    // ✅ Parsing du contenu JSON avec gestion d'erreur
+    const parsedContent = (() => {
+        if (!article.content) return null;
+        try {
+            const parsed = JSON.parse(article.content);
+            // Vérifie que c'est un document Tiptap valide
+            if (parsed && parsed.type === 'doc') {
+                return parsed;
+            }
+            // Si c'est juste du texte ou HTML, retourne null (on affichera un fallback)
+            return null;
+        } catch {
+            return null;
+        }
+    })();
+
     const editor = useEditor({
         extensions: [StarterKit],
-        // ✅ On vérifie le type de manière sûre avant de le passer à Tiptap
-        content: (typeof article.content === 'string' 
-            ? article.content 
-            : (article.content as Record<string, unknown> | undefined)) || undefined,
-        editable: false, // Mode lecture seule
-        immediatelyRender: false,
+        content: parsedContent || {
+            type: 'doc',
+            content: [
+                {
+                    type: 'paragraph',
+                    content: [
+                        {
+                            type: 'text',
+                            text: article.content || 'Le contenu de cet article n\'est pas disponible.',
+                        }
+                    ]
+                }
+            ]
+        },
+        editable: false,
+        immediatelyRender: true, // ✅ Changé à true pour forcer le rendu immédiat
     });
 
     useEffect(() => {
@@ -129,7 +153,7 @@ export default function ArticleClient({ article, relatedArticles }: ArticleClien
                 <div className="container">
                     <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-12 lg:gap-16 items-start">
                         
-                        {/* ✅ Main Content : Rendu Tiptap propre avec classes Tailwind Typography */}
+                        {/* Main Content */}
                         <article className="max-w-3xl font-sans text-base lg:text-lg leading-relaxed text-text 
                             prose prose-lg prose-dark max-w-none 
                             prose-headings:font-serif prose-headings:font-bold prose-headings:text-dark prose-headings:mt-12 prose-headings:mb-6
@@ -137,10 +161,17 @@ export default function ArticleClient({ article, relatedArticles }: ArticleClien
                             prose-blockquote:relative prose-blockquote:my-10 prose-blockquote:p-8 lg:prose-blockquote:p-10 prose-blockquote:bg-lime/5 prose-blockquote:border-l-4 prose-blockquote:border-lime prose-blockquote:rounded-r-2xl prose-blockquote:font-serif prose-blockquote:text-xl lg:prose-blockquote:text-2xl prose-blockquote:text-dark prose-blockquote:italic
                             prose-ul:list-none prose-ul:space-y-3 prose-ul:mb-8 prose-li:flex prose-li:items-start prose-li:gap-3">
                             
-                            {editor ? (
+                            {editor && parsedContent ? (
                                 <EditorContent editor={editor} />
                             ) : (
-                                <p className="text-text-light italic">Chargement du contenu...</p>
+                                <div className="bg-cream/50 border border-lime/20 rounded-2xl p-8 text-center">
+                                    <FileText size={48} className="mx-auto text-lime-dark/30 mb-4" />
+                                    <p className="text-text-light italic">
+                                        {article.content 
+                                            ? "Le contenu de cet article est dans un format non supporté."
+                                            : "Le contenu de cet article n'est pas disponible."}
+                                    </p>
+                                </div>
                             )}
                         </article>
 
