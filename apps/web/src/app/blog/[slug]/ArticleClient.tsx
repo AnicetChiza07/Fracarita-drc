@@ -133,6 +133,7 @@ export default function ArticleClient({
     relatedArticles,
 }: ArticleClientProps) {
     const [scrollProgress, setScrollProgress] = useState(0);
+    const [copied, setCopied] = useState(false);
 
     const parsedContent = useMemo(
         () => getTiptapDocument(article.content),
@@ -179,6 +180,50 @@ export default function ArticleClient({
             window.removeEventListener('scroll', handleScroll);
         };
     }, []);
+
+    const copyArticleLink = async () => {
+        const articleUrl = window.location.href;
+
+        try {
+            await navigator.clipboard.writeText(articleUrl);
+        } catch {
+            // Solution de secours si l'accès au presse-papiers est bloqué.
+            const textarea = document.createElement('textarea');
+            textarea.value = articleUrl;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            const copySucceeded = document.execCommand('copy');
+            document.body.removeChild(textarea);
+
+            if (!copySucceeded) {
+                return;
+            }
+        }
+
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 2000);
+    };
+
+    const shareArticle = (platform: 'facebook' | 'x' | 'linkedin') => {
+        const articleUrl = encodeURIComponent(window.location.href);
+        const articleTitle = encodeURIComponent(article.title);
+
+        const shareUrls = {
+            facebook: `https://www.facebook.com/sharer/sharer.php?u=${articleUrl}`,
+            x: `https://twitter.com/intent/tweet?url=${articleUrl}&text=${articleTitle}`,
+            linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${articleUrl}`,
+        };
+
+        window.open(
+            shareUrls[platform],
+            '_blank',
+            'noopener,noreferrer',
+        );
+    };
 
     return (
         <main className="bg-white">
@@ -309,19 +354,53 @@ export default function ArticleClient({
                                 </h4>
 
                                 <div className="flex flex-wrap gap-2">
-                                    {Object.entries(socialIcons).map(
-                                        ([name, icon]) => (
-                                            <button
-                                                key={name}
-                                                type="button"
-                                                aria-label={`Partager : ${name}`}
-                                                className="flex h-10 w-10 items-center justify-center rounded-full bg-cream text-dark transition-all duration-300 hover:-translate-y-1 hover:bg-lime"
-                                            >
-                                                {icon}
-                                            </button>
-                                        ),
-                                    )}
+                                    <button
+                                        type="button"
+                                        aria-label="Partager sur Facebook"
+                                        onClick={() => shareArticle('facebook')}
+                                        className="flex h-10 w-10 items-center justify-center rounded-full bg-cream text-dark transition-all duration-300 hover:-translate-y-1 hover:bg-lime"
+                                    >
+                                        {socialIcons.facebook}
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        aria-label="Partager sur X"
+                                        onClick={() => shareArticle('x')}
+                                        className="flex h-10 w-10 items-center justify-center rounded-full bg-cream text-dark transition-all duration-300 hover:-translate-y-1 hover:bg-lime"
+                                    >
+                                        {socialIcons.x}
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        aria-label="Partager sur LinkedIn"
+                                        onClick={() => shareArticle('linkedin')}
+                                        className="flex h-10 w-10 items-center justify-center rounded-full bg-cream text-dark transition-all duration-300 hover:-translate-y-1 hover:bg-lime"
+                                    >
+                                        {socialIcons.linkedin}
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        aria-label={
+                                            copied
+                                                ? 'Lien copié'
+                                                : 'Copier le lien de l’article'
+                                        }
+                                        onClick={copyArticleLink}
+                                        className="flex h-10 w-10 items-center justify-center rounded-full bg-cream text-dark transition-all duration-300 hover:-translate-y-1 hover:bg-lime"
+                                    >
+                                        {socialIcons.link}
+                                    </button>
                                 </div>
+
+                                <p
+                                    className="mt-2 min-h-5 text-xs text-text-light"
+                                    aria-live="polite"
+                                >
+                                    {copied ? 'Lien copié !' : ''}
+                                </p>
                             </div>
 
                             <div>
